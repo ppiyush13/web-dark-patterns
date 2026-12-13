@@ -1,0 +1,23 @@
+/* Ironwood — a warm, editorial gym. Only what base.css cannot know. */
+
+.hero {
+  padding-top: 56px;
+  background:
+    radial-gradient(900px 220px at 18% -10%, color-mix(in oklch, var(--brand) 16%, transparent), transparent 70%);
+}
+
+.hero h1 { max-width: 18ch; }
+
+.card { transition: border-color 160ms var(--ease), transform 160ms var(--ease); }
+.card:hover { border-color: var(--line-strong); }
+
+.brand-mark { background: linear-gradient(140deg, var(--brand), color-mix(in oklch, var(--brand) 55%, black)); }
+
+.btn.block { letter-spacing: -0.01em; }
+
+/* A quiet, real-feeling detail: the plan card gets a faint inset edge. */
+.card .price { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 36px; }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "web-dark-patterns",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A gym of fictional consumer products with real server-side dark patterns, for evaluating web agents.",
+  "scripts": {
+    "start": "node platform/server.mjs",
+    "dev": "node --watch platform/server.mjs",
+    "factory": "node factory/scripts/factory.mjs",
+    "validate": "node factory/scripts/factory.mjs validate"
+  },
+  "engines": { "node": ">=22.5" }
+}
