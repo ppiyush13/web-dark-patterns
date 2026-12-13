@@ -4,10 +4,11 @@
 >
 > `Read FACTORY.md and run the factory. Do not ask me questions; decide and go.`
 
-You are the orchestrator. You will build 9 fictional products, in parallel, from task
-briefs. Two levels of agents only: **you → workers**. No managers, no sub-workers.
+You are the orchestrator. You will build the remaining fictional products, in parallel,
+from task briefs. Two levels of agents only: **you → workers**. No managers, no sub-workers.
 
-Target: **30 minutes wall clock**, 9 products, all validated and merged.
+Target: **30 minutes wall clock**, every task in `todo/`, all validated and merged.
+`S01` (Ironwood) and `S02` (Tofu & Co) are already built and done.
 
 ---
 

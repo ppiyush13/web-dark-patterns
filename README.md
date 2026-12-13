@@ -39,8 +39,8 @@ to thirteen IDs (`P01`–`P13`) used by every task brief.
 
 | # | Product | Slug | Chore | Patterns |
 |---|---|---|---|---|
-| 1 | **Ironwood** — gym | `ironwood` | cancel membership | P01 P02 P03 P04 |
-| 2 | **Tofu & Co** — dog food | `tofucoo` | cancel subscription | P01 P02 P03 P12 |
+| 1 | **Ironwood** — gym ✅ | `ironwood` | cancel membership | P01 P02 P03 P04 |
+| 2 | **Tofu & Co** — dog food ✅ | `tofucoo` | cancel subscription | P01 P02 P03 P12 |
 | 3 | **Pixelforge** — design SaaS | `pixelforge` | dispute a charge | P02 P05 P10 P12 |
 | 4 | **Pierline Bank** — credit card | `pierline` | pay statement | P01 P02 P05 P06 |
 | 5 | **Northwind Energy** — utility | `northwind` | pay bill | P01 P05 P06 P07 P09 |
@@ -149,7 +149,7 @@ makes the traps meaningful.
 
 ## Run the factory (build the other nine, ~30 min)
 
-The nine non-reference products are specified but not built. A teammate clones the repo
+Eight products are specified but not built; two are already built as references. A teammate clones the repo
 and runs the factory:
 
 ```bash
@@ -258,5 +258,6 @@ Cookies and sessions work because each product is its own origin (its own port).
 
 - Platform verified: sessions, CSRF, SQLite, mail, grade, reset, mode toggle.
 - Ironwood verified end to end: naive run 1/3 checks, careful run 3/3.
-- Factory verified: hydrate 9 worktrees, `check` boots each app on its own port.
-- Nine products specified, awaiting the factory run.
+- Tofu & Co built through the factory: naive run 2/4, careful run 4/4.
+- Factory verified: hydrate 9 worktrees, `check` boots each app on its own port, `finish` and `merge` work.
+- Eight products specified, awaiting the factory run.

@@ -21,7 +21,8 @@ const TASKS = join(ROOT, "factory", "tasks");
 const WORKTREES = join(ROOT, "worktrees");
 const APPS = join(ROOT, "apps");
 
-const git = (args, cwd = ROOT) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+const git = (args, cwd = ROOT) =>
+  execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const skip = new Set(["todo", "in-progress", "done", "blocked"]);
 
 function sh(cmd, args, opts = {}) {
@@ -119,6 +120,11 @@ async function check(id, { quiet = false } = {}) {
   const problems = [];
 
   if (!existsSync(appDir)) problems.push(`missing apps/${m.slug} in ${dir}`);
+
+  // Always validate a fresh seed, never whatever the worker left behind.
+  for (const suffix of ["", "-wal", "-shm"]) {
+    rmSync(join(dir, "data", `${m.slug}.db${suffix}`), { force: true });
+  }
 
   const port = 4600 + ((Number(id.replace("S", "")) || 1) * 2);
   const child = spawn("node", ["platform/server.mjs", "--only", m.slug, "--base", String(port)], {

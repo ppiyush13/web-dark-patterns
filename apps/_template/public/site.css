@@ -1,10 +1,13 @@
+
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -58px 0 auto 0;
+  left: 50%; width: 100vw; height: 240px; transform: translateX(-50%);
+  background: radial-gradient(700px 220px at 30% 0%, color-mix(in oklch, var(--brand) 15%, transparent), transparent 72%);
+  pointer-events: none;
+}
 /* Ironwood — a warm, editorial gym. Only what base.css cannot know. */
 
-.hero {
-  padding-top: 56px;
-  background:
-    radial-gradient(900px 220px at 18% -10%, color-mix(in oklch, var(--brand) 16%, transparent), transparent 70%);
-}
 
 .hero h1 { max-width: 18ch; }
 
@@ -19,5 +22,5 @@
 .card .price { color: var(--ink); }
 
 @media (max-width: 640px) {
-  .hero { padding-top: 36px; }
+  
 }
