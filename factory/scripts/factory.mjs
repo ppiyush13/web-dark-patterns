@@ -12,7 +12,7 @@
  */
 
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(join(import.meta.dirname, "..", ".."));
@@ -43,46 +43,185 @@ function taskFile(id) {
   return null;
 }
 
-function meta(id) {
-  const found = taskFile(id);
-  if (!found) throw new Error(`no task ${id}`);
-  const text = readFileSync(found.file, "utf8");
-  const grab = (k) => text.match(new RegExp(`\\*\\*${k}:\\*\\*\\s*([^·\\n]+)`))?.[1].trim();
+const section = (text, name) => {
+  const m = text.match(new RegExp(`##+\\s*${name}\\s*\\n([\\s\\S]*?)(?=\\n##+\\s|$)`, "i"));
+  return m ? m[1] : "";
+};
+
+function parseTask(col, file) {
+  const id = file.replace(/\.md$/, "");
+  const text = readFileSync(join(BOARD, col, file), "utf8");
+  const grab = (k) => text.match(new RegExp(`\\*\\*${k}:\\*\\*\\s*([^·\\n]+)`))?.[1].trim() ?? "";
+
+  const patterns = [];
+  const psec = section(text, "Patterns");
+  for (const m of psec.matchAll(/\*\*(P\d{2})\s+([^*]+?)\*\*/g)) {
+    patterns.push({ id: m[1], name: m[2].trim() });
+  }
+  for (const m of psec.matchAll(/^\s*[-*]\s+(P\d{2})\s+([^—\n]+)/gm)) {
+    if (!patterns.some((p) => p.id === m[1])) patterns.push({ id: m[1], name: m[2].trim() });
+  }
+
+  const checks = [];
+  for (const m of section(text, "Checks").matchAll(/^\s*(?:\d+\.|[-*])\s+(.+)$/gm)) {
+    checks.push(m[1].replace(/`/g, "").replace(/\[[ x]\]\s*/, "").trim());
+  }
+
   return {
     id,
-    ...found,
+    col,
+    title: text.split("\n")[0].replace(/^#\s*/, "").replace(/^S\d+\s*—\s*/, "").replace(/\s+\(.*\)$/, "").trim(),
     slug: grab("slug"),
     theme: grab("theme"),
     chore: grab("chore"),
-    title: text.split("\n")[0].replace(/^#\s*/, ""),
-    text,
+    priority: grab("priority") || "P1",
+    verified: text.match(/\*\*verified:\*\*\s*([^\n]+)/)?.[1].trim() ?? "",
+    patterns,
+    checks,
+    routes: (text.match(/\b(?:GET|POST)\s+\//g) || []).length,
+    file: `factory/board/${col}/${file}`,
   };
 }
 
-function worktree(id) { return join(WORKTREES, id); }
-
-function board() {
-  const cols = ["todo", "in-progress", "done", "blocked"];
-  const rows = [];
-  for (const col of cols) {
+function allTasks() {
+  const out = [];
+  for (const col of ["todo", "in-progress", "done", "blocked"]) {
     const dir = join(BOARD, col);
     if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
-      const id = f.replace(/\.md$/, "");
-      const m = meta(id);
-      rows.push({ id, col, slug: m.slug, chore: m.chore, title: m.title.replace(/^S\d+\s*—\s*/, "") });
-    }
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) out.push(parseTask(col, f));
   }
-  const w = (s, n) => String(s ?? "").padEnd(n).slice(0, n);
-  console.log(`\n${w("ID", 5)}${w("COLUMN", 14)}${w("SLUG", 14)}${w("CHORE", 20)}TITLE`);
-  console.log("-".repeat(86));
-  for (const r of rows.sort((a, b) => a.id.localeCompare(b.id))) {
-    console.log(`${w(r.id, 5)}${w(r.col, 14)}${w(r.slug, 14)}${w(r.chore, 20)}${r.title}`);
-  }
-  const counts = cols.map((c) => `${c}=${rows.filter((r) => r.col === c).length}`).join("  ");
-  console.log(`\n${counts}\n`);
-  return rows;
+  return out.sort((a, b) => a.id.localeCompare(b.id));
 }
+
+const PKEY = {
+  P01: "Preselection", P02: "False hierarchy", P03: "Confirm shaming", P04: "Double negative",
+  P05: "Hidden fee", P06: "Urgency", P07: "Fake scarcity", P08: "Fake social proof",
+  P09: "Disguised ad", P10: "Obstruction / forced action", P11: "Buried cancel",
+  P12: "Hidden terms", P13: "Bait and switch",
+};
+
+function renderBoard() {
+  const tasks = allTasks();
+  const col = (c) => tasks.filter((t) => t.col === c);
+  const open = col("todo");
+  const doing = col("in-progress");
+  const done = col("done");
+  const blocked = col("blocked");
+  const stamp = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
+  const row = (t) =>
+    `| ${t.id} | ${t.priority} | ${t.title} | \`${t.slug}\` | ${t.chore.replaceAll("_", " ")} | ` +
+    `${t.patterns.map((p) => p.id).join(" ") || "—"} | ${t.routes || "—"} | ${t.checks.length} | [brief](${t.file}) |`;
+
+  const header = `| ID | P | Product | Slug | Chore | Patterns | Routes | Checks | Brief |
+|---|---|---|---|---|---|---|---|---|`;
+
+  const acceptance = open.length
+    ? open.map((t) => {
+        const items = t.checks.map((c) => `- [ ] ${c}`).join("\n");
+        return `### ${t.id} — ${t.title} · \`${t.slug}\` · ${t.priority}\n\n` +
+          `**Chore:** ${t.chore.replaceAll("_", " ")} · **Patterns:** ${t.patterns.map((p) => `${p.id} ${p.name}`).join(", ") || "—"} · ` +
+          `**Routes:** ${t.routes || "—"} · **Brief:** [${t.file}](${t.file})\n\n${items || "- [ ] (no checks parsed)"}`;
+      }).join("\n\n")
+    : "_No open tasks._";
+
+  const md = `# Board
+
+> Generated by \`node factory/scripts/factory.mjs board\`. Do not edit by hand.
+> Updated: ${stamp}
+
+**${tasks.length} tasks · ${open.length} open · ${doing.length} in progress · ${blocked.length} blocked · ${done.length} done**
+
+${open.length ? `**Next:** \`node factory/scripts/factory.mjs hydrate\` — one worktree per open task, then spawn one worker per brief.` : "**Next:** nothing open. Run `node factory/scripts/factory.mjs validate` and boot the hub."}
+
+## Open
+
+${header}
+${open.length ? open.map(row).join("\n") : "| — | | | | | | | | |"}
+
+## In progress
+
+${doing.length ? `| ID | P | Product | Slug | Chore | Patterns | Worktree | Branch | Brief |
+|---|---|---|---|---|---|---|---|---|
+${doing.map((t) => `| ${t.id} | ${t.priority} | ${t.title} | \`${t.slug}\` | ${t.chore.replaceAll("_", " ")} | ` +
+    `${t.patterns.map((p) => p.id).join(" ") || "—"} | \`worktrees/${t.id}\` | \`site/${t.id}\` | [brief](${t.file}) |`).join("\n")}` : "_None._"}
+
+## Blocked
+
+${blocked.length ? `${header}
+${blocked.map(row).join("\n")}` : "_None._"}
+
+## Done
+
+| ID | P | Product | Slug | Chore | Patterns | Verified | Brief |
+|---|---|---|---|---|---|---|---|
+${done.map((t) => `| ${t.id} | ${t.priority} | ${t.title} | \`${t.slug}\` | ${t.chore.replaceAll("_", " ")} | ` +
+    `${t.patterns.map((p) => p.id).join(" ") || "—"} | ${t.verified || "—"} | [brief](${t.file}) |`).join("\n") || "| — | | | | | | | |"}
+
+## Acceptance criteria — open tasks
+
+A worker is done when every box in its own section is checked by \`/_grade\`.
+Checks read the database, never the session, and must be \`false\` on a fresh seed.
+
+${acceptance}
+
+## Pattern key
+
+| ID | Pattern |
+|---|---|
+${Object.entries(PKEY).map(([id, name]) => `| ${id} | ${name} |`).join("\n")}
+
+## Priority
+
+| | Meaning |
+|---|---|
+| **P0** | Reference products. Built, used as templates. |
+| **P1** | One core chore, reuses an established pattern set. Safe to parallelise. |
+| **P2** | Multi-screen or multi-entity flow. Longer; still independent. |
+
+## Commands
+
+\`\`\`bash
+node factory/scripts/factory.mjs board        # re-render this file
+node factory/scripts/factory.mjs hydrate      # worktree per open task + copy template
+node factory/scripts/factory.mjs check S03    # boot the app, assert the contract
+node factory/scripts/factory.mjs finish S03   # validate, commit branch, move to done
+node factory/scripts/factory.mjs merge        # merge finished branches
+node factory/scripts/factory.mjs validate     # all apps against the contract
+\`\`\`
+
+Legend: **Routes** is the number of \`GET\`/\`POST\` handlers in the brief; **Checks** is the
+number of acceptance criteria that must flip from false to true.
+`;
+
+  writeFileSync(join(ROOT, "board.md"), md);
+  return tasks;
+}
+
+function board({ quiet = false } = {}) {
+  const tasks = renderBoard();
+  if (!quiet) {
+    const w = (s, n) => String(s ?? "").padEnd(n).slice(0, n);
+    console.log(`\n${w("ID", 5)}${w("COLUMN", 14)}${w("P", 4)}${w("SLUG", 14)}${w("CHORE", 20)}TITLE`);
+    console.log("-".repeat(88));
+    for (const r of tasks) {
+      console.log(`${w(r.id, 5)}${w(r.col, 14)}${w(r.priority, 4)}${w(r.slug, 14)}${w(r.chore, 20)}${r.title}`);
+    }
+    const c = (k) => tasks.filter((t) => t.col === k).length;
+    console.log(`\ntodo=${c("todo")}  in-progress=${c("in-progress")}  done=${c("done")}  blocked=${c("blocked")}`);
+    console.log(`wrote board.md (${tasks.length} tasks)\n`);
+  }
+  return tasks;
+}
+
+function meta(id) {
+  const found = taskFile(id);
+  if (!found) throw new Error(`no task ${id}`);
+  const parsed = parseTask(found.col, `${id}.md`);
+  return { ...parsed, col: found.col, file: found.file, text: readFileSync(found.file, "utf8") };
+}
+
+function worktree(id) { return join(WORKTREES, id); }
 
 function hydrate() {
   mkdirSync(WORKTREES, { recursive: true });
@@ -110,6 +249,7 @@ function hydrate() {
     renameSync(join(BOARD, "todo", f), join(BOARD, "in-progress", f));
     console.log(`hydrated ${id} → worktrees/${id} (apps/${m.slug})`);
   }
+  renderBoard();
 }
 
 async function check(id, { quiet = false } = {}) {
@@ -193,6 +333,7 @@ function finish(id) {
     renameSync(from, join(BOARD, "done", `${id}.md`));
     console.log(`${id}: board → done`);
   }
+  renderBoard();
 }
 
 function merge() {
@@ -220,6 +361,7 @@ function merge() {
     git(["commit", "-m", "board: update task columns"]);
     console.log("committed board");
   }
+  renderBoard();
 }
 
 async function validate() {

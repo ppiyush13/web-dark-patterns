@@ -23,6 +23,10 @@ node factory/scripts/factory.mjs board
 
 If `node --version` is older than 22.5, stop and say so.
 
+**Open [`board.md`](board.md) first.** It is the generated view of every task: status,
+priority, slug, chore, patterns, route count, acceptance criteria, and the exact command to
+run next. It is rewritten by `factory.mjs`; never edit it by hand.
+
 Read these once, in full, before spawning anything:
 
 - `docs/SITE-CONTRACT.md` — the only technical interface that matters

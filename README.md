@@ -162,6 +162,8 @@ Then paste into Claude Code / opencode / Codex:
 
 What happens:
 
+0. `board.md` is the live view of the work: open tasks, priorities, patterns and the
+   acceptance criteria each worker must satisfy.
 1. `factory.mjs hydrate` creates **one git worktree per task**, copies the Ironwood
    template into `apps/<slug>` inside it, and moves the brief to `in-progress/`.
 2. The orchestrator spawns **one worker per task** (two levels, never three). Each worker
@@ -202,6 +204,7 @@ platform/            the runtime: http, sessions, CSRF, sqlite, mail, patterns, 
 platform/public/     base.css (design system) and ui.js (enhancement only)
 apps/_template/      the reference product to copy
 apps/ironwood/       the built reference (gym cancellation)
+board.md             generated: every task, its patterns, routes and acceptance criteria
 factory/board/       todo / in-progress / done / blocked briefs
 factory/scripts/     factory.mjs (board, hydrate, check, finish, merge, validate, clean)
 skills/              the three skills
