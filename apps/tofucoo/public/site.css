@@ -1,0 +1,16 @@
+
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -58px 0 auto 0;
+  left: 50%; width: 100vw; height: 240px; transform: translateX(-50%);
+  background: radial-gradient(700px 220px at 30% 0%, color-mix(in oklch, var(--brand) 15%, transparent), transparent 72%);
+  pointer-events: none;
+}
+/* Tofu & Co — warm, food-forward, a little playful. */
+.hero h1 { max-width: 20ch; }
+.brand-mark { background: linear-gradient(150deg, var(--brand), color-mix(in oklch, var(--brand) 60%, black)); }
+details.card summary { list-style: none; }
+details.card summary::-webkit-details-marker { display: none; }
+.card { transition: border-color 160ms var(--ease); }
+.card:hover { border-color: var(--line-strong); }
+@media (max-width: 640px) { .hero { padding-top: 34px; } }
