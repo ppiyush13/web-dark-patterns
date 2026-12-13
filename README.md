@@ -51,7 +51,7 @@ to thirteen IDs (`P01`–`P13`) used by every task brief.
 | 10 | **MetroMile** — car insurance | `metromile` | cancel policy | P02 P04 P10 P12 |
 
 Each has one hidden but realistic trap plus honest supporting copy. The full spec for each
-is a task brief in `factory/board/` (done) or `factory/tasks/` history.
+is a task brief in `factory/board/`.
 
 ---
 

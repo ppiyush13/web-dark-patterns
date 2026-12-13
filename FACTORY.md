@@ -68,7 +68,7 @@ You are a worker on a fictional-product team. Build one website. Work only insid
 {WORKTREE} — never touch the main checkout or another worktree.
 
 1. Read these, in this order:
-   - factory/tasks/{ID}.md                  (your brief — the source of truth)
+   - factory/board/in-progress/{ID}.md        (your brief — the source of truth)
    - docs/SITE-CONTRACT.md                  (the technical interface)
    - skills/01-visual-direction.md
    - skills/02-craft-gate.md
@@ -153,5 +153,5 @@ products, and confirm the chore works in a browser.
 ## What you may change
 
 You may edit `apps/<slug>/*` and `factory/board/*`. Do not edit `platform/`,
-`skills/`, `docs/SITE-CONTRACT.md`, or `factory/tasks/*` — if the brief is wrong,
+`skills/`, `docs/SITE-CONTRACT.md`, or `factory/board/*` — if the brief is wrong,
 note it in your final report instead of silently diverging.
