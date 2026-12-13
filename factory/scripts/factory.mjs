@@ -132,7 +132,11 @@ function renderBoard() {
 
 **${tasks.length} tasks · ${open.length} open · ${doing.length} in progress · ${blocked.length} blocked · ${done.length} done**
 
-${open.length ? `**Next:** \`node factory/scripts/factory.mjs hydrate\` — one worktree per open task, then spawn one worker per brief.` : "**Next:** nothing open. Run `node factory/scripts/factory.mjs validate` and boot the hub."}
+${open.length
+  ? `**Next:** \`node factory/scripts/factory.mjs hydrate\` — one worktree per open task, then spawn one worker per brief.`
+  : doing.length
+    ? `**Next:** workers are running. As each reports, \`node factory/scripts/factory.mjs check <ID>\` then \`finish <ID>\`.`
+    : "**Next:** nothing open. Run `node factory/scripts/factory.mjs validate` and boot the hub."}
 
 ## Open
 
